@@ -1,16 +1,20 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Curling Clash — entry point for the make.fun "best curling game" bounty.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// The game itself is one self-contained page, game/index.html: a top-down
+// curling match against the Frost AI over 3 ends, 6 stones a side per end.
+// You aim with the mouse (or arrow keys), set weight by dragging or holding
+// Space, pick the curl direction with Z/X, and sweep with the mouse to hold
+// the line — sweeping cuts friction and curl, so a swept stone runs straighter
+// and farther. Scoring follows the real rule: only the team with the stone
+// closest to the button counts, one point per stone inside the opponent's best.
+//
+// This file is just the courier. It copies game/ and screenshots/ into the
+// output directory (MAKEFUN_OUTPUT_DIR locally, /output in the grader) and
+// asks the vendored make.fun library to summarise them into dossier.json,
+// which is what the judges actually read. No build step, no network, Node 22
+// standard library only.
+//
+// Local check:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -21,6 +25,14 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// What is being handed in, in one place, so the run log says it plainly.
+const ENTRY = {
+  title: 'Curling Clash',
+  pitch: '3 ends x 6 stones vs Frost AI; drag to aim, sweep to hold the line',
+  controls: 'mouse drag / arrows + Space, Z/X curl, R restart',
+} as const;
+console.log(`handing in ${ENTRY.title}: ${ENTRY.pitch} (${ENTRY.controls}) -> ${out}`);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
